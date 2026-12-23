@@ -1,0 +1,94 @@
+{
+  "name": "Expired Domains Scraper - SEO Domain Data",
+  "description": "Expired and deleted domains with backlinks, domain pop, archive age, drop and WHOIS status. Built-in filters (TLD, min backlinks, archive age, length, no hyphens or digits) run before saving, so you pay only for matching domains. Falls back to live public feeds when login-walled. No login.",
+  "supportedInterfaces": [
+    {
+      "url": "https://apify-expired-domains-scraper-a2a.example.com/a2a",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "provider": {
+    "organization": "benthepythondev",
+    "url": "https://apify.com/benthepythondev"
+  },
+  "version": "1.0.29",
+  "documentationUrl": "https://apify.com/benthepythondev/expired-domains-scraper",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "extendedAgentCard": false
+  },
+  "defaultInputModes": [
+    "application/json",
+    "text/plain"
+  ],
+  "defaultOutputModes": [
+    "application/json",
+    "text/plain"
+  ],
+  "skills": [
+    {
+      "id": "expireddomains.search_domains",
+      "name": "Find expired and deleted domains with backlinks, Domain Pop and archive age",
+      "description": "Scrape ExpiredDomains.net listing pages and return one structured row per expired domain. Maps directly to the Apify Actor input schema: urls (up to 20 ExpiredDomains.net listing URLs or paths, default deleted domains), maxResults (1 to 500 per URL, default 50), tlds (up to 20 endings), minBacklinks (0 to 1000000), minDomainAgeYears (0 to 50), maxLength (1 to 63), excludeHyphens, excludeNumbers and maxPages (1 to 20). Rows carry domain, domain_tld, backlinks, domain_pop, archive_birth_year, archive_crawl_results, dmoz, registered_tlds, related_domains, dropped, whois_status, tld_status and source. Falls back to live public expired-domain feeds when the listing is login-walled or matches no filter.",
+      "tags": [
+        "expired-domains",
+        "deleted-domains",
+        "domain-research",
+        "seo",
+        "backlinks",
+        "domains",
+        "domain-investing",
+        "drop-catching",
+        "lead-generation",
+        "apify",
+        "web-scraping"
+      ],
+      "examples": [
+        "Find expired .com domains with at least 100 backlinks from https://www.expireddomains.net/deleted-com-domains/, maxResults 50",
+        "Scrape short deleted .com domains from /deleted-com-domains/, no hyphens, no digits, maxLength 15",
+        "{\"urls\": [\"https://www.expireddomains.net/deleted-com-domains/\"], \"maxResults\": 50, \"minBacklinks\": 100}"
+      ],
+      "inputModes": [
+        "application/json",
+        "text/plain"
+      ],
+      "outputModes": [
+        "application/json",
+        "text/plain"
+      ]
+    },
+    {
+      "id": "expireddomains.domain_summary",
+      "name": "Summarize expired domain candidates by backlinks, TLD, WHOIS status and archive age",
+      "description": "Run the same expired domain search and return deterministic aggregates computed only from the returned rows: domain_count, unique_domain_count, tld_count, by_tld, by_source, by_whois_status, coverage counts for each metric, backlinks and Domain Pop totals, averages, medians and maxima, oldest/newest/average archive birth year, registered TLD and related domain totals, and the top 10 domains by backlinks. No figure is estimated or invented; metrics are starting signals, not an availability, trademark or spam check.",
+      "tags": [
+        "expired-domains",
+        "domain-research",
+        "seo",
+        "backlinks",
+        "statistics",
+        "domain-portfolio",
+        "whois-status",
+        "archive-age",
+        "lead-qualification",
+        "apify"
+      ],
+      "examples": [
+        "Summarize backlinks and TLD breakdown for expired .com domains from https://www.expireddomains.net/deleted-com-domains/",
+        "Expired domain statistics for /deleted-domains/, minBacklinks 100, maxResults 100",
+        "{\"skill\": \"expireddomains.domain_summary\", \"urls\": [\"https://www.expireddomains.net/deleted-com-domains/\"], \"minBacklinks\": 100}"
+      ],
+      "inputModes": [
+        "application/json",
+        "text/plain"
+      ],
+      "outputModes": [
+        "application/json",
+        "text/plain"
+      ]
+    }
+  ],
+  "iconUrl": "https://apify-image-uploads-prod.s3.us-east-1.amazonaws.com/OrNCCV6o1j55LyOTZ-actor-dauawicoIB4h2J5um-LgFPi2UuXH-Gemini_Generated_Image_mhnc60mhnc60mhnc.jpeg"
+}

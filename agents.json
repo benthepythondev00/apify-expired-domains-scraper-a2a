@@ -1,0 +1,350 @@
+[
+  {
+    "name": "Expired Domains Scraper - SEO Domain Data",
+    "description": "Expired and deleted domains with backlinks, domain pop, archive age, drop and WHOIS status. Built-in filters (TLD, min backlinks, archive age, length, no hyphens or digits) run before saving, so you pay only for matching domains. Falls back to live public feeds when login-walled. No login.",
+    "url": "https://apify-expired-domains-scraper-a2a.example.com/a2a",
+    "version": "1.0.29",
+    "capabilities": [
+      {
+        "name": "search_domains",
+        "description": "Scrape ExpiredDomains.net listing pages and return expired domain rows with backlinks, Domain Pop, archive birth year, drop and WHOIS status, with TLD, backlink, age, length and character filters applied before saving.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "urls": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "maxItems": 20,
+              "default": [
+                "https://www.expireddomains.net/deleted-domains/"
+              ],
+              "description": "ExpiredDomains.net listing URLs such as https://www.expireddomains.net/deleted-com-domains/ or listing paths such as /deleted-domains/. Filtered search pages are supported. Up to 20 URLs per run; omitted or empty uses the deleted domains listing. Only expireddomains.net hosts are accepted."
+            },
+            "maxResults": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 50,
+              "description": "Maximum domains returned per listing URL, 1 to 500. Without filters the Actor reads the first page (25 domains); with filters it reads further pages until this many domains match."
+            },
+            "tlds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 16
+              },
+              "uniqueItems": true,
+              "maxItems": 20,
+              "description": "Keep only these TLD endings, with or without a leading dot, for example com, net, org or io. Up to 20 entries. Omit or pass an empty list to keep every TLD. The Console prefills com, but this A2A server sends only the fields present in the request."
+            },
+            "minBacklinks": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000,
+              "description": "Keep only domains with at least this many backlinks (Majestic count from the listing). Domains without a count are dropped."
+            },
+            "minDomainAgeYears": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 50,
+              "description": "Keep only domains whose first-seen year is at least this many years old. Domains without a first-seen year are dropped."
+            },
+            "maxLength": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 63,
+              "description": "Keep only domains whose name without the TLD has at most this many characters, 1 to 63."
+            },
+            "excludeHyphens": {
+              "type": "boolean",
+              "description": "Drop domains with a hyphen in the name."
+            },
+            "excludeNumbers": {
+              "type": "boolean",
+              "description": "Drop domains with a digit in the name."
+            },
+            "maxPages": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "description": "Maximum listing pages of 25 domains to read per URL, 1 to 20. Defaults to 1 without filters and 20 with filters."
+            }
+          },
+          "additionalProperties": false,
+          "required": []
+        },
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "skill": {
+              "type": "string"
+            },
+            "input": {
+              "type": "object"
+            },
+            "count": {
+              "type": "integer"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "description": "One expired domain row with fields domain, domain_tld, backlinks, domain_pop, archive_birth_year, archive_crawl_results, dmoz, registered_tlds, related_domains, dropped, whois_status, tld_status and source. Metrics the listing or fallback feed does not report are null. source is public-listing or public-feed."
+              }
+            },
+            "runId": {
+              "type": "string"
+            },
+            "datasetId": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      {
+        "name": "domain_summary",
+        "description": "Aggregate returned expired domain rows into backlink and Domain Pop statistics, TLD, source and WHOIS status counts, archive age range and the top domains by backlinks.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "urls": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "maxItems": 20,
+              "default": [
+                "https://www.expireddomains.net/deleted-domains/"
+              ],
+              "description": "ExpiredDomains.net listing URLs such as https://www.expireddomains.net/deleted-com-domains/ or listing paths such as /deleted-domains/. Filtered search pages are supported. Up to 20 URLs per run; omitted or empty uses the deleted domains listing. Only expireddomains.net hosts are accepted."
+            },
+            "maxResults": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 50,
+              "description": "Maximum domains returned per listing URL, 1 to 500. Without filters the Actor reads the first page (25 domains); with filters it reads further pages until this many domains match."
+            },
+            "tlds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 16
+              },
+              "uniqueItems": true,
+              "maxItems": 20,
+              "description": "Keep only these TLD endings, with or without a leading dot, for example com, net, org or io. Up to 20 entries. Omit or pass an empty list to keep every TLD. The Console prefills com, but this A2A server sends only the fields present in the request."
+            },
+            "minBacklinks": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000,
+              "description": "Keep only domains with at least this many backlinks (Majestic count from the listing). Domains without a count are dropped."
+            },
+            "minDomainAgeYears": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 50,
+              "description": "Keep only domains whose first-seen year is at least this many years old. Domains without a first-seen year are dropped."
+            },
+            "maxLength": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 63,
+              "description": "Keep only domains whose name without the TLD has at most this many characters, 1 to 63."
+            },
+            "excludeHyphens": {
+              "type": "boolean",
+              "description": "Drop domains with a hyphen in the name."
+            },
+            "excludeNumbers": {
+              "type": "boolean",
+              "description": "Drop domains with a digit in the name."
+            },
+            "maxPages": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "description": "Maximum listing pages of 25 domains to read per URL, 1 to 20. Defaults to 1 without filters and 20 with filters."
+            }
+          },
+          "additionalProperties": false,
+          "required": []
+        },
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "skill": {
+              "type": "string"
+            },
+            "input": {
+              "type": "object"
+            },
+            "count": {
+              "type": "integer"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "summary": {
+              "type": "object",
+              "properties": {
+                "domain_count": {
+                  "type": "integer"
+                },
+                "unique_domain_count": {
+                  "type": "integer"
+                },
+                "tld_count": {
+                  "type": "integer"
+                },
+                "by_tld": {
+                  "type": "object"
+                },
+                "by_source": {
+                  "type": "object"
+                },
+                "by_whois_status": {
+                  "type": "object"
+                },
+                "with_backlinks_count": {
+                  "type": "integer"
+                },
+                "with_domain_pop_count": {
+                  "type": "integer"
+                },
+                "with_archive_birth_year_count": {
+                  "type": "integer"
+                },
+                "with_archive_crawl_results_count": {
+                  "type": "integer"
+                },
+                "with_registered_tlds_count": {
+                  "type": "integer"
+                },
+                "with_related_domains_count": {
+                  "type": "integer"
+                },
+                "with_dropped_count": {
+                  "type": "integer"
+                },
+                "with_tld_status_count": {
+                  "type": "integer"
+                },
+                "dmoz_count": {
+                  "type": "integer"
+                },
+                "backlinks_total": {
+                  "type": "integer"
+                },
+                "backlinks_average": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "backlinks_median": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "backlinks_max": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "domain_pop_total": {
+                  "type": "integer"
+                },
+                "domain_pop_average": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "domain_pop_median": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "domain_pop_max": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "oldest_archive_birth_year": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "newest_archive_birth_year": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "average_archive_birth_year": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "registered_tlds_total": {
+                  "type": "integer"
+                },
+                "related_domains_total": {
+                  "type": "integer"
+                },
+                "top_domains_by_backlinks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "note": {
+                  "type": "string"
+                }
+              }
+            },
+            "runId": {
+              "type": "string"
+            },
+            "datasetId": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    ],
+    "authentication": {
+      "type": "none"
+    },
+    "logo_url": "https://apify-image-uploads-prod.s3.us-east-1.amazonaws.com/OrNCCV6o1j55LyOTZ-actor-dauawicoIB4h2J5um-LgFPi2UuXH-Gemini_Generated_Image_mhnc60mhnc60mhnc.jpeg",
+    "agent_card_url": "https://apify-expired-domains-scraper-a2a.example.com/.well-known/agent-card.json",
+    "documentation_url": "https://apify.com/benthepythondev/expired-domains-scraper"
+  }
+]

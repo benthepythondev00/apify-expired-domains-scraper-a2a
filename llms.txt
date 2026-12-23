@@ -1,0 +1,55 @@
+# Expired Domains Scraper A2A Agent
+
+> A2A v1.0 Agent Card and JSON-RPC 2.0 server for the Expired Domains Scraper Apify Actor, returning expired and deleted domain rows and deterministic candidate summaries.
+
+## What it is
+
+Expired Domains Scraper A2A is a self-hostable A2A v1.0 agent for finding expired and deleted domains with backlinks, Domain Pop, archive birth year, drop and WHOIS status. It wraps the public Apify Actor at https://apify.com/benthepythondev/expired-domains-scraper. Agents discover it at `/.well-known/agent-card.json`, read the two skills, and call `POST /a2a` with JSON-RPC 2.0.
+
+## Skills
+
+- `expireddomains.search_domains`: scrape ExpiredDomains.net listing pages from `urls` (up to 20 listing URLs or paths, default `https://www.expireddomains.net/deleted-domains/`) with `maxResults` (1 to 500 per URL, default 50), `tlds` (up to 20 endings), `minBacklinks` (0 to 1000000), `minDomainAgeYears` (0 to 50), `maxLength` (1 to 63), `excludeHyphens`, `excludeNumbers` and `maxPages` (1 to 20). Returns rows with domain, domain_tld, backlinks, domain_pop, archive_birth_year, archive_crawl_results, dmoz, registered_tlds, related_domains, dropped, whois_status, tld_status and source. Falls back to live public expired-domain feeds when the listing is login-walled or matches no filter.
+- `expireddomains.domain_summary`: run a search and compute domain_count, unique_domain_count, tld_count, by_tld, by_source, by_whois_status, metric coverage counts, backlinks and Domain Pop totals, averages, medians and maxima, archive birth year range and average, registered TLD and related domain totals, and the top 10 domains by backlinks from the returned rows only. Metrics are starting signals, not an availability, trademark or spam check.
+
+## Endpoints (after self-hosting)
+
+- Agent Card: `/.well-known/agent-card.json` (A2A v1.0 AgentCard, JSONRPC interface at `/a2a`)
+- Catalog: `/.well-known/agents.json` (array of agents with capability JSON Schemas)
+- RPC: `POST /a2a` with methods `SendMessage`, `GetTask`, `ListTasks`, `CancelTask`
+- Health: `GET /health`
+
+## Setup
+
+Requirements: Python 3.9 or newer, no third-party packages.
+
+```bash
+git clone https://github.com/benthepythondev00/apify-expired-domains-scraper-a2a.git
+cd apify-expired-domains-scraper-a2a
+python3 -m unittest discover -s tests -v
+export APIFY_TOKEN=<your Apify API token>
+export A2A_PUBLIC_URL=https://your-agent-host.example
+python3 server.py --host 127.0.0.1 --port 8787
+```
+
+## Key facts
+
+- Protocol: A2A 1.0, JSON-RPC 2.0 binding.
+- Capabilities: streaming false, pushNotifications false, extendedAgentCard false.
+- Default request: urls `["https://www.expireddomains.net/deleted-domains/"]`, maxResults 50, no filters unless supplied. Omitted filters are not sent.
+- Only expireddomains.net and www.expireddomains.net listing URLs or paths are accepted; entries normalize to https://www.expireddomains.net/... and duplicates are removed.
+- An empty run ends SUCCEEDED with one `{"status": "no_results"}` marker row; the A2A server drops it and completes the task with count 0 and the marker message in note.
+- Row `source` is `public-listing` or `public-feed`; metrics the source does not report are null.
+- Task state is in memory for the last 500 tasks and is not persisted across restarts.
+- Every request runs the paid Apify Actor on the server's account. Set `A2A_BEARER_TOKEN` when exposed publicly.
+- Live prices, plan discounts, limits and terms: https://apify.com/benthepythondev/expired-domains-scraper
+- Source: https://github.com/benthepythondev00/apify-expired-domains-scraper-a2a
+
+## Example task
+
+```json
+{"jsonrpc":"2.0","id":1,"method":"SendMessage","params":{"message":{"messageId":"msg-1","role":"ROLE_USER","parts":[{"data":{"urls":["https://www.expireddomains.net/deleted-com-domains/"],"maxResults":50,"tlds":["com"],"minBacklinks":100}}]}}}
+```
+
+## Independent project
+
+This is an independent wrapper around the public Apify Actor. It is not endorsed by Apify or by ExpiredDomains.net. Review each candidate's backlink profile, trademark risk, spam history and availability before buying or rebuilding a domain.
